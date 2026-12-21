@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.local
+
+# Python
+.venv/
+__pycache__/
+*.db
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local tools
+.claude/
+.vercel/
