@@ -13,6 +13,7 @@ from app import config  # noqa: E402
 test_folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 config.DATABASE_URL = f"sqlite:///{(Path(test_folder.name) / 'test.db').as_posix()}"
 
+import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import groq_client  # noqa: E402
@@ -65,6 +66,16 @@ class ApiTest(unittest.TestCase):
         self.generate_reply.side_effect = groq_client.GroqError(429, "Busy")
         response = speak(self.headers)
         self.assertEqual((response.status_code, response.json()["detail"]), (429, "Busy"))
+
+    def test_short_recording_has_a_clear_message(self):
+        reply = httpx.Response(400, json={"error": {"code": "audio_too_short"}})
+        with (
+            patch.object(groq_client, "GROQ_API_KEY", "test"),
+            patch.object(groq_client.client, "post", return_value=reply),
+            self.assertRaises(groq_client.GroqError) as caught,
+        ):
+            groq_client.post("/audio/transcriptions")
+        self.assertEqual(caught.exception.status, 422)
 
 
 if __name__ == "__main__":

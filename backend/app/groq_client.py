@@ -45,6 +45,10 @@ def post(path: str, **kwargs) -> dict:
         raise GroqError(503, "The server's GROQ_API_KEY is not valid.")
     if response.status_code == 429:
         raise GroqError(429, "The AI service is busy. Please wait a moment and try again.")
+    if "audio_too_short" in response.text or "invalid_media_file" in response.text:
+        raise GroqError(
+            422, "I didn't get any sound. Tap the button, speak, then tap again when you finish."
+        )
     raise GroqError(502, "The AI service could not handle that request. Please try again.")
 
 
